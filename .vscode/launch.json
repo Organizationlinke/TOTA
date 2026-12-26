@@ -1,0 +1,15 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "matbakhi",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "args": [
+        "--dart-define=SUPABASE_URL=https://rycakslspaahzxygovil.supabase.co",
+        "--dart-define=SUPABASE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ5Y2Frc2xzcGFhaHp4eWdvdmlsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyNDk2OTUsImV4cCI6MjExMzgyNTY5NX0.z3UuMd78BXZwNqda4KIzPJbV-A_bqZPcCgomZF8kxQA"
+      ]
+    }
+  ]
+}
