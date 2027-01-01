@@ -81,6 +81,8 @@ class _Ingredient {
     return q == null || y == null || q <= 0 || y <= 0 ? null : q / y;
   }
 
+  double get cost => (perUnit ?? 0) * material.unitCost;
+
   void dispose() {
     qty.dispose();
     yieldQty.dispose();
@@ -266,6 +268,19 @@ class _IngredientRow extends StatelessWidget {
               ),
             ],
           ),
+          if (access.costs && item.perUnit != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  item.material.unitCost > 0
+                      ? 'تكلفتها في الواحدة ${money(item.cost)}، سعر الوحدة (${item.material.unit}) ${money(item.material.unitCost)}'
+                      : 'مالهاش سعر شراء مسجل',
+                  style: type(13.5, color: item.material.unitCost > 0 ? muted : danger),
+                ),
+              ),
+            ),
         ],
       ),
     );

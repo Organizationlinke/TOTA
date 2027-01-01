@@ -158,6 +158,40 @@ class Sale {
   final String? note;
 }
 
+class CashMonth {
+  CashMonth.fromJson(Json j)
+    : month = DateTime.parse(j['month'] as String),
+      spent = _num(j['spent']),
+      collected = _num(j['collected']);
+
+  final DateTime month;
+  final double spent;
+  final double collected;
+
+  double get difference => collected - spent;
+}
+
+class CashReport {
+  CashReport.fromJson(Json j)
+    : materials = _num(j['materials']),
+      products = _num(j['products']),
+      negative = _num(j['negative']),
+      negativeCount = j['negative_count'] as int,
+      months = [for (final m in (j['months'] as List).reversed) CashMonth.fromJson(m as Json)];
+
+  final double materials;
+  final double products;
+  final double negative;
+  final int negativeCount;
+  final List<CashMonth> months;
+
+  double get spent => months.fold(0, (s, m) => s + m.spent);
+  double get collected => months.fold(0, (s, m) => s + m.collected);
+  double get difference => collected - spent;
+  double get stock => materials + products;
+  double get result => difference + stock + negative;
+}
+
 class DaySales {
   DaySales.fromJson(Json j)
     : day = DateTime.parse(j['day'] as String),

@@ -7,3 +7,4 @@ coverage/
 supabase/02_data.sql
 .supabase/
 run.text
+*.private.txt

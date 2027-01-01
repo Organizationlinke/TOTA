@@ -165,6 +165,12 @@ class Api {
     return [for (final r in rows) Adjustment.fromJson(r)];
   }
 
+  static Future<CashReport> cash() async {
+    final data = await _db.rpc('report_cash');
+    if (data == null) throw const NotAllowed();
+    return CashReport.fromJson(data as Json);
+  }
+
   static Future<List<DaySales>> days(DateTime from, DateTime to) async {
     final rows = await _db.rpc('report_days', params: {'p_from': isoDate(from), 'p_to': isoDate(to)}) as List;
     return [for (final r in rows) DaySales.fromJson(r as Json)];
@@ -330,6 +336,7 @@ String errorText(Object error) {
     if (error.message == 'self_lock') return 'مينفعش توقف حسابك أو تشيل منه الإدارة';
     if (error.message == 'recipe_missing') return 'المنتج ده مالوش وصفة، سجل الوصفة الأول';
     return switch (error.code) {
+      'PGRST202' => 'قاعدة البيانات محتاجة تحديث، شغّل آخر ملف SQL من مجلد supabase',
       '23505' => 'الاسم ده مسجل قبل كده',
       '23503' => 'لا يمكن الحذف لأن عليه حركات مسجلة، ممكن توقفه بدل الحذف',
       '42501' => 'الحساب ده مالوش صلاحية للعملية دي',

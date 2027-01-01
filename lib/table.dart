@@ -72,6 +72,7 @@ class TableView<T> extends StatefulWidget {
     this.sortColumn,
     this.ascending = true,
     this.filters = const [],
+    this.notice,
   });
 
   final List<T> rows;
@@ -88,6 +89,7 @@ class TableView<T> extends StatefulWidget {
   final int? sortColumn;
   final bool ascending;
   final List<TableFilter<T>> filters;
+  final String? notice;
 
   @override
   State<TableView<T>> createState() => _TableViewState<T>();
@@ -192,6 +194,7 @@ class _TableViewState<T> extends State<TableView<T>> {
     final rows = _rows;
     final children = <Widget>[
       if (widget.figures.isNotEmpty) ...[FigureStrip(widget.figures), const SizedBox(height: 14)],
+      if (widget.notice != null) ...[_Notice(widget.notice!), const SizedBox(height: 14)],
       if (widget.embedded && widget.title != null)
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
@@ -257,6 +260,7 @@ class _TableViewState<T> extends State<TableView<T>> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (widget.figures.isNotEmpty) ...[FigureStrip(widget.figures), const SizedBox(height: 18)],
+          if (widget.notice != null) ...[_Notice(widget.notice!), const SizedBox(height: 14)],
           Flexible(child: card),
         ],
       ),
@@ -396,6 +400,25 @@ class _TableViewState<T> extends State<TableView<T>> {
             ),
         ],
       ),
+    );
+  }
+}
+
+class _Notice extends StatelessWidget {
+  const _Notice(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFCEFEF),
+        border: Border.all(color: const Color(0xFFEBC4C6)),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(text, style: type(14, color: const Color(0xFF7D1820))),
     );
   }
 }

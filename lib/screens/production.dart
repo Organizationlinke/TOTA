@@ -79,18 +79,22 @@ class ProductionForm extends StatelessWidget {
 }
 
 class _Line {
-  _Line(this.material, this.perUnit, this.available, double planned, double actual)
+  _Line(this.material, this.perUnit, this.available, double planned, double actual, {double? unitCost})
     : planned = planned,
+      unitCost = unitCost ?? material.unitCost,
       controller = TextEditingController(text: plain(actual));
 
   final MaterialStock material;
   final double perUnit;
   final double available;
+  final double unitCost;
   final TextEditingController controller;
   double planned;
   bool touched = false;
 
   double? get actual => parseNumber(controller.text);
+
+  double get cost => (actual ?? 0) * unitCost;
 
   bool get isShort => (actual ?? 0) > available + 0.0005;
 }
@@ -131,6 +135,7 @@ class _ProductionEditorState extends State<_ProductionEditor> with FormActions {
             _material(i.materialId).balanceQty + i.qty,
             i.planned,
             i.qty,
+            unitCost: i.qty > 0 ? i.cost / i.qty : null,
           )..touched = (i.qty - i.planned).abs() > 0.0005,
       ];
     }
@@ -253,7 +258,7 @@ class _ProductionEditorState extends State<_ProductionEditor> with FormActions {
 
   @override
   Widget build(BuildContext context) {
-    final cost = _lines.fold(0.0, (s, l) => s + (l.actual ?? 0) * l.material.unitCost);
+    final cost = _lines.fold(0.0, (s, l) => s + l.cost);
     final qty = parseNumber(_qty.text) ?? 0;
     return FormPage(
       title: widget.production == null ? 'تسجيل إنتاج' : 'تعديل إنتاج',
@@ -271,10 +276,11 @@ class _ProductionEditorState extends State<_ProductionEditor> with FormActions {
           Panel(
             title: 'الخامات المستخدمة',
             children: [
-              for (final l in _lines) _LineRow(line: l, onChanged: () => setState(() => l.touched = true)),
+              for (final l in _lines)
+                _LineRow(line: l, total: cost, onChanged: () => setState(() => l.touched = true)),
               if (access.costs)
                 EntryRow(
-                  title: 'التكلفة التقديرية',
+                  title: 'إجمالي تكلفة الخامات',
                   subtitle: 'تكلفة الواحدة ${money(cost / qty)}',
                   value: money(cost),
                 ),
@@ -290,13 +296,15 @@ class _ProductionEditorState extends State<_ProductionEditor> with FormActions {
 }
 
 class _LineRow extends StatelessWidget {
-  const _LineRow({required this.line, required this.onChanged});
+  const _LineRow({required this.line, required this.total, required this.onChanged});
 
   final _Line line;
+  final double total;
   final VoidCallback onChanged;
 
   @override
   Widget build(BuildContext context) {
+    final share = total > 0 ? line.cost / total : 0.0;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       child: Row(
@@ -310,6 +318,18 @@ class _LineRow extends StatelessWidget {
                   'الموجود ${quantity(line.available)} ${line.material.unit}',
                   style: type(13, color: line.isShort ? danger : muted),
                 ),
+                if (access.costs) ...[
+                  Text(
+                    line.unitCost > 0
+                        ? 'سعر الوحدة (${line.material.unit}) ${money(line.unitCost)}'
+                        : 'مالهاش سعر شراء مسجل',
+                    style: type(13, color: line.unitCost > 0 ? muted : danger),
+                  ),
+                  Text(
+                    'التكلفة ${money(line.cost)} (${percent(share)} من الإجمالي)',
+                    style: type(14, weight: strong, color: share >= 0.6 ? danger : ink),
+                  ),
+                ],
                 if (line.touched) Text('حسب الوصفة ${quantity(line.planned)}', style: type(13, color: muted)),
               ],
             ),

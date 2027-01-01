@@ -63,11 +63,17 @@ class StockPage extends StatelessWidget {
         if (m.active || m.balanceQty.abs() > 0.0005) m,
     ];
     double sum(double Function(MaterialStock m) of) => rows.fold(0, (s, m) => s + of(m));
+    final negative = rows.where((m) => m.balanceQty < -0.0005).length;
     return TableView<MaterialStock>(
       rows: rows,
+      notice: negative == 0
+          ? null
+          : 'خامات بالسالب ($negative): المسجل إنك استخدمت منها أكتر من اللي اشتريته. '
+                'السبب غالباً شراء متسجلش، أو وحدة مختلفة زي شراء بالكيلو ووصفة بالجرام.',
       filters: [
         TableFilter('متوفر', (m) => m.balanceQty > 0.0005),
         TableFilter('غير متوفر', (m) => m.balanceQty <= 0.0005),
+        if (negative > 0) TableFilter('بالسالب', (m) => m.balanceQty < -0.0005),
       ],
       search: (m) => m.name,
       searchLabel: 'ابحث عن خامة',
@@ -120,11 +126,17 @@ class StockPage extends StatelessWidget {
         if (p.active || p.balanceQty.abs() > 0.0005) p,
     ];
     final ready = rows.where((p) => p.balanceQty > 0);
+    final negative = rows.where((p) => p.balanceQty < -0.0005).length;
     return TableView<ProductStock>(
       rows: rows,
+      notice: negative == 0
+          ? null
+          : 'منتجات بالسالب ($negative): المسجل إنك بعت منها أكتر من اللي أنتجته. '
+                'السبب غالباً إنتاج متسجلش.',
       filters: [
         TableFilter('متوفر', (p) => p.balanceQty > 0.0005),
         TableFilter('غير متوفر', (p) => p.balanceQty <= 0.0005),
+        if (negative > 0) TableFilter('بالسالب', (p) => p.balanceQty < -0.0005),
       ],
       search: (p) => p.name,
       searchLabel: 'ابحث عن منتج',

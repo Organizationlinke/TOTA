@@ -7,6 +7,7 @@ import '../models.dart';
 import '../table.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import 'cash.dart';
 
 Widget productReportTable(List<ProductReport> rows, String title) {
   double sum(List<ProductReport> rows, double Function(ProductReport p) of) =>
@@ -79,14 +80,45 @@ class MarginBar extends StatelessWidget {
   }
 }
 
-class ReportsPage extends StatefulWidget {
+class ReportsPage extends StatelessWidget {
   const ReportsPage({super.key});
 
   @override
-  State<ReportsPage> createState() => _ReportsPageState();
+  Widget build(BuildContext context) {
+    if (!access.costs) return const _PeriodReports();
+    return const DefaultTabController(
+      length: 2,
+      child: Column(
+        children: [
+          Material(
+            color: Colors.white,
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TabBar(
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
+                tabs: [
+                  Tab(text: 'حركة الفلوس'),
+                  Tab(text: 'الأرباح والخامات'),
+                ],
+              ),
+            ),
+          ),
+          Expanded(child: TabBarView(children: [CashReportView(), _PeriodReports()])),
+        ],
+      ),
+    );
+  }
 }
 
-class _ReportsPageState extends State<ReportsPage> {
+class _PeriodReports extends StatefulWidget {
+  const _PeriodReports();
+
+  @override
+  State<_PeriodReports> createState() => _PeriodReportsState();
+}
+
+class _PeriodReportsState extends State<_PeriodReports> {
   DateTimeRange _range = DateTimeRange(start: monthStart(today()), end: monthEnd(today()));
 
   Future<void> _custom() async {
